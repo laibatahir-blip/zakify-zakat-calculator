@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zakify | Zakat Calculator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="hero">
+    <h1>Zakify</h1>
+    <p>Calculate your Zakat with clarity and confidence</p>
+  </header>
+
+  <main class="card">
+    <h2>Enter your details</h2>
+    <p class="hint">All amounts are in Rs. Type 0 if you have none.</p>
+
+    <form id="zakatForm">
+      <div class="grid">
+        <label>Silver price per tola today
+          <input type="number" id="silverPrice" min="0" step="any" required>
+        </label>
+        <label>Cash in hand and bank
+          <input type="number" id="cash" min="0" step="any" value="0">
+        </label>
+        <label>Gold you own (tola)
+          <input type="number" id="goldTola" min="0" step="any" value="0">
+        </label>
+        <label id="goldPriceBox" class="hidden">Gold price per tola today
+          <input type="number" id="goldPrice" min="0" step="any" value="0">
+        </label>
+        <label>Silver you own (tola)
+          <input type="number" id="silverTola" min="0" step="any" value="0">
+        </label>
+        <label>Value of business goods
+          <input type="number" id="business" min="0" step="any" value="0">
+        </label>
+        <label>Total debts you must pay
+          <input type="number" id="debts" min="0" step="any" value="0">
+        </label>
+      </div>
+
+      <p id="error" class="error hidden"></p>
+
+      <div class="buttons">
+        <button type="submit" class="btn primary">Calculate Zakat</button>
+        <button type="reset" class="btn" id="resetBtn">Reset</button>
+      </div>
+    </form>
+  </main>
+
+  <section id="result" class="card result hidden">
+    <h2>Zakat Result</h2>
+    <table>
+      <tr><td>Cash</td><td id="rCash"></td></tr>
+      <tr><td>Gold value</td><td id="rGold"></td></tr>
+      <tr><td>Silver value</td><td id="rSilver"></td></tr>
+      <tr><td>Business goods</td><td id="rBusiness"></td></tr>
+      <tr><td>Debts (minus)</td><td id="rDebts"></td></tr>
+      <tr class="total"><td>Total wealth</td><td id="rTotal"></td></tr>
+      <tr><td>Nisab (52.5 tola silver)</td><td id="rNisab"></td></tr>
+    </table>
+    <div id="verdict" class="verdict"></div>
+  </section>
+
+  <footer>
+    <p>Zakat rates are simplified for a student project. Please confirm with a scholar.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
