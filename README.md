@@ -15,7 +15,7 @@ variables, cin/cout, operators, if/else, switch, loops, functions
 
 **C++ program:** Open zakatcal.cpp in Dev-C++ (or any C++ compiler), compile and run.
 
-**Web page:** Download the repository and open index.html in a browser.
+**Web page:** Download the ZIP, right-click it and choose Extract All, then open index.html from the extracted folder in your browser. (Do not open it from inside the ZIP, or the colors will not load.)
 
 ## Authors
 Laiba Tahir  - BSCS Semester 01
