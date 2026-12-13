@@ -12,7 +12,10 @@ My first project: a Zakat calculator in C++ (BSCS Semester 1). Enter silver pric
 variables, cin/cout, operators, if/else, switch, loops, functions
 
 ## Run
-Open zakify.cpp in Dev-C++ (or any C++ compiler), compile and run.
+
+**C++ program:** Open zakatcal.cpp in Dev-C++ (or any C++ compiler), compile and run.
+
+**Web page:** Download the repository and open index.html in a browser.
 
 ## Authors
 Laiba Tahir  - BSCS Semester 01
