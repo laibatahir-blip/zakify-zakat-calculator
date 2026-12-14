@@ -1,74 +1,242 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Zakify | Zakat Calculator</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zakify | Smart Zakat Management</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <header class="hero">
-    <h1>Zakify</h1>
-    <p>Calculate your Zakat with clarity and confidence</p>
-  </header>
-
-  <main class="card">
-    <h2>Enter your details</h2>
-    <p class="hint">All amounts are in Rs. Type 0 if you have none.</p>
-
-    <form id="zakatForm">
-      <div class="grid">
-        <label>Silver price per tola today
-          <input type="number" id="silverPrice" min="0" step="any" required>
-        </label>
-        <label>Cash in hand and bank
-          <input type="number" id="cash" min="0" step="any" value="0">
-        </label>
-        <label>Gold you own (tola)
-          <input type="number" id="goldTola" min="0" step="any" value="0">
-        </label>
-        <label id="goldPriceBox" class="hidden">Gold price per tola today
-          <input type="number" id="goldPrice" min="0" step="any" value="0">
-        </label>
-        <label>Silver you own (tola)
-          <input type="number" id="silverTola" min="0" step="any" value="0">
-        </label>
-        <label>Value of business goods
-          <input type="number" id="business" min="0" step="any" value="0">
-        </label>
-        <label>Total debts you must pay
-          <input type="number" id="debts" min="0" step="any" value="0">
-        </label>
+  <!-- ==================== AUTH / LOGIN SCREEN ==================== -->
+  <div id="authScreen" class="auth-wrapper">
+    <div class="auth-container">
+      <!-- Left Branding Panel -->
+      <div class="auth-brand">
+        <div class="logo-badge">☪ Zakify</div>
+        <h1>Purify your wealth with clarity &amp; confidence.</h1>
+        <p>A modern, accurate Zakat calculation portal designed around Islamic Nisab standards.</p>
+        <ul class="feature-list">
+          <li>✓ Live Silver Nisab (52.5 Tola) threshold check</li>
+          <li>✓ Instant 2.5% Zakat liability breakdown</li>
+          <li>✓ Save &amp; review your Zakat calculation history</li>
+        </ul>
       </div>
 
-      <p id="error" class="error hidden"></p>
+      <!-- Right Form Panel -->
+      <div class="auth-form-box">
+        <div class="auth-tabs">
+          <button type="button" id="tabLogin" class="auth-tab active">Sign In</button>
+          <button type="button" id="tabRegister" class="auth-tab">Create Account</button>
+        </div>
 
-      <div class="buttons">
-        <button type="submit" class="btn primary">Calculate Zakat</button>
-        <button type="reset" class="btn" id="resetBtn">Reset</button>
+        <form id="authForm">
+          <h2 id="authTitle">Welcome Back</h2>
+          <p id="authSubtitle" class="sub">Sign in to access your Zakat dashboard.</p>
+
+          <div id="nameField" class="input-group hidden">
+            <label for="userName">Full Name</label>
+            <input type="text" id="userName" placeholder="e.g. Ali Hassan" />
+          </div>
+
+          <div class="input-group">
+            <label for="userEmail">Email Address</label>
+            <input type="email" id="userEmail" placeholder="name@example.com" required />
+          </div>
+
+          <div class="input-group">
+            <label for="userPassword">Password</label>
+            <input type="password" id="userPassword" placeholder="••••••••" required />
+          </div>
+
+          <p id="authError" class="error hidden"></p>
+
+          <button type="submit" id="authSubmitBtn" class="btn primary full-width">Sign In</button>
+          
+          <div class="divider"><span>or</span></div>
+          
+          <button type="button" id="guestBtn" class="btn outline full-width">Continue as Guest</button>
+        </form>
       </div>
-    </form>
-  </main>
+    </div>
+  </div>
 
-  <section id="result" class="card result hidden">
-    <h2>Zakat Result</h2>
-    <table>
-      <tr><td>Cash</td><td id="rCash"></td></tr>
-      <tr><td>Gold value</td><td id="rGold"></td></tr>
-      <tr><td>Silver value</td><td id="rSilver"></td></tr>
-      <tr><td>Business goods</td><td id="rBusiness"></td></tr>
-      <tr><td>Debts (minus)</td><td id="rDebts"></td></tr>
-      <tr class="total"><td>Total wealth</td><td id="rTotal"></td></tr>
-      <tr><td>Nisab (52.5 tola silver)</td><td id="rNisab"></td></tr>
-    </table>
-    <div id="verdict" class="verdict"></div>
-  </section>
+  <!-- ==================== MAIN APP DASHBOARD ==================== -->
+  <div id="appScreen" class="hidden">
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+      <div class="nav-content">
+        <div class="nav-brand">
+          <span class="brand-icon">☪</span>
+          <span class="brand-name">Zakify</span>
+        </div>
 
-  <footer>
-    <p>Zakat rates are simplified for a student project. Please confirm with a scholar.</p>
-  </footer>
+        <div class="nav-links">
+          <button class="nav-btn active" data-view="calcView">Calculator</button>
+          <button class="nav-btn" data-view="nisabView">Nisab Rules</button>
+          <button class="nav-btn" data-view="historyView">History</button>
+        </div>
+
+        <div class="nav-user">
+          <span id="welcomeUser" class="user-pill">Guest</span>
+          <button id="logoutBtn" class="btn-logout">Logout</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Header -->
+    <header class="hero">
+      <div class="hero-inner">
+        <span class="pill-tag">2.5% Annual Obligation</span>
+        <h1>Zakat Calculator</h1>
+        <p>Enter your assets and liabilities in PKR (Rs) to determine your exact Zakat.</p>
+      </div>
+    </header>
+
+    <main class="main-container">
+      
+      <!-- VIEW 1: CALCULATOR -->
+      <section id="calcView" class="view-section">
+        <div class="dashboard-grid">
+          <!-- Form Card -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Asset &amp; Liability Details</h2>
+              <p class="hint">All values in Rupees (Rs). Leave as 0 if not applicable.</p>
+            </div>
+
+            <form id="zakatForm">
+              <div class="section-label">1. Market Benchmark (Required)</div>
+              <div class="input-group highlight-box">
+                <label for="silverPrice">Silver Price per Tola Today (Rs)</label>
+                <input type="number" id="silverPrice" step="any" min="0" placeholder="e.g. 3000" required />
+                <small>Used to calculate the 52.5 tola Silver Nisab threshold.</small>
+              </div>
+
+              <div class="section-label">2. Your Assets</div>
+              <div class="grid-2">
+                <div class="input-group">
+                  <label for="cash">Cash in Hand &amp; Bank (Rs)</label>
+                  <input type="number" id="cash" step="any" min="0" value="0" />
+                </div>
+
+                <div class="input-group">
+                  <label for="business">Business Goods Value (Rs)</label>
+                  <input type="number" id="business" step="any" min="0" value="0" />
+                </div>
+
+                <div class="input-group">
+                  <label for="goldTola">Gold Owned (in Tola)</label>
+                  <input type="number" id="goldTola" step="any" min="0" value="0" />
+                </div>
+
+                <div class="input-group hidden" id="goldPriceBox">
+                  <label for="goldPrice">Gold Price per Tola Today (Rs)</label>
+                  <input type="number" id="goldPrice" step="any" min="0" value="0" />
+                </div>
+
+                <div class="input-group">
+                  <label for="silverTola">Silver Owned (in Tola)</label>
+                  <input type="number" id="silverTola" step="any" min="0" value="0" />
+                </div>
+              </div>
+
+              <div class="section-label">3. Liabilities</div>
+              <div class="input-group">
+                <label for="debts">Total Debts You Must Pay (Rs)</label>
+                <input type="number" id="debts" step="any" min="0" value="0" />
+              </div>
+
+              <p id="error" class="error hidden"></p>
+
+              <div class="buttons">
+                <button type="submit" class="btn primary">Calculate Zakat</button>
+                <button type="reset" id="resetBtn" class="btn outline">Reset Form</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Result Summary Card -->
+          <div class="card result-card">
+            <div class="card-header">
+              <h2>Zakat Summary</h2>
+              <p class="hint">Live breakdown of your net zakatable wealth.</p>
+            </div>
+
+            <div id="emptyResult" class="empty-state">
+              <div class="empty-icon">📊</div>
+              <p>Fill in your details and click <strong>Calculate Zakat</strong> to generate your report.</p>
+            </div>
+
+            <div id="result" class="hidden">
+              <div id="verdict" class="verdict"></div>
+
+              <table class="summary-table">
+                <tbody>
+                  <tr><td>Cash &amp; Bank</td><td id="rCash">Rs 0.00</td></tr>
+                  <tr><td>Gold Value</td><td id="rGold">Rs 0.00</td></tr>
+                  <tr><td>Silver Value</td><td id="rSilver">Rs 0.00</td></tr>
+                  <tr><td>Business Goods</td><td id="rBusiness">Rs 0.00</td></tr>
+                  <tr class="deduct"><td>Less: Debts</td><td id="rDebts">- Rs 0.00</td></tr>
+                  <tr class="total"><td>Net Zakatable Wealth</td><td id="rTotal">Rs 0.00</td></tr>
+                  <tr class="nisab-row"><td>Nisab Threshold (52.5 Tola)</td><td id="rNisab">Rs 0.00</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: NISAB INFO (Matches C++ Option 2) -->
+      <section id="nisabView" class="view-section hidden">
+        <div class="card single-card">
+          <h2>Nisab &amp; Calculation Rules</h2>
+          <p class="hint">Standard rules implemented in the Zakify C++ and Web engines.</p>
+          <div class="info-grid">
+            <div class="info-tile">
+              <h3>52.5 Tola Silver</h3>
+              <p>The minimum wealth threshold (Nisab) is calculated using 52.5 tolas of silver multiplied by today's silver rate.</p>
+            </div>
+            <div class="info-tile">
+              <h3>2.5% Zakat Rate</h3>
+              <p>If your Net Wealth (Assets minus Debts) is equal to or greater than the Nisab, 2.5% is obligatory (Fard).</p>
+            </div>
+            <div class="info-tile">
+              <h3>Included Assets</h3>
+              <p>Cash in hand, bank balances, gold, silver, and tradable business inventory are combined before subtracting immediate debts.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: SAVED HISTORY -->
+      <section id="historyView" class="view-section hidden">
+        <div class="card single-card">
+          <div class="history-header">
+            <div>
+              <h2>Calculation History</h2>
+              <p class="hint">Previous calculations saved under your account.</p>
+            </div>
+            <button id="clearHistoryBtn" class="btn outline small">Clear History</button>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      Zakat rates are simplified for a Programming Fundamentals project. Please consult a qualified scholar for personal rulings.
+    </footer>
+  </div>
 
   <script src="script.js"></script>
 </body>
 </html>
+
+ 
+     
+   
